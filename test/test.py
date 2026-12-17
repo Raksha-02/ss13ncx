@@ -12,12 +12,18 @@ async def write_cfg(dut, addr, data):
     dut.uio_in.value = 0
 
 
+def is_known(sig):
+    """Compatible check across cocotb 1.x and 2.x (no X or Z bits)."""
+    s = str(sig.value).lower()
+    return ("x" not in s) and ("z" not in s)
+
+
 @cocotb.test()
 async def test_project(dut):
     dut._log.info("Start SS13NCX smoke test")
 
-    # 50 MHz clock (20 ns period)
-    clock = Clock(dut.clk, 20, unit="ns")
+    # 50 MHz clock (20 ns period) — use units="ns" for cocotb 1.x compatibility
+    clock = Clock(dut.clk, 20, units="ns")
     cocotb.start_soon(clock.start())
 
     # Reset
@@ -43,11 +49,11 @@ async def test_project(dut):
     for pattern in [0xFF, 0xAA, 0x55, 0xFF, 0x00]:
         dut.ui_in.value = pattern
         await ClockCycles(dut.clk, 2)
-        assert dut.uo_out.value.is_resolvable, f"Unresolvable uo_out: {dut.uo_out.value}"
+        assert is_known(dut.uo_out), f"Unresolvable uo_out: {dut.uo_out.value}"
 
     # Switch out_select=1 to check folded potential output path
     await write_cfg(dut, 0b000, 0x4F)  # cluster_en=4'b1111, out_select=1
     await ClockCycles(dut.clk, 2)
-    assert dut.uo_out.value.is_resolvable, f"Unresolvable uo_out (pot mode): {dut.uo_out.value}"
+    assert is_known(dut.uo_out), f"Unresolvable uo_out (pot mode): {dut.uo_out.value}"
 
     dut._log.info(f"SS13NCX smoke test passed (uo_out={dut.uo_out.value})")
