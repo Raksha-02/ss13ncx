@@ -5,7 +5,7 @@
 SIM ?= icarus
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = project.v openspike_x_quad.v snn_cluster.v lif_neuron.v synapse_accumulator.v beta_leak_unit.v activity_detector.v
 
 ifneq ($(GATES),yes)
 
