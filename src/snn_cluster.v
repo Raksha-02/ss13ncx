@@ -50,7 +50,7 @@ module snn_cluster (
     // 2. 64 Parallel LIF Compute Lanes
     genvar lane;
     generate
-        for (lane = 0; lane < 64; lane = lane + 1) begin : gen_neuron_lanes
+        for (lane = 0; lane < 16; lane = lane + 1) begin : gen_neuron_lanes
             wire [7:0] lane_leaked_pot;
             wire [7:0] lane_acc_pot;
             wire [7:0] lane_int_pot;
@@ -89,6 +89,11 @@ module snn_cluster (
             );
         end
     endgenerate
+
+    // Tie off unused upper lanes (16..63) when scaled for 2x2 Tiny Tapeout tiles
+    assign raw_out_spikes[63:16]  = 48'd0;
+    assign raw_next_pot[511:128]  = 384'd0;
+    assign raw_spkblty_out[63:16] = 48'd0;
 
     // 3. Deterministic Zero-Masked Outputs (Eliminates 128'bx / 512'bx hazards)
     assign out_spikes  = out_select ? raw_out_spikes  : 64'd0;
